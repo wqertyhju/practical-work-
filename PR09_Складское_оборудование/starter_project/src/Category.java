@@ -1,0 +1,3 @@
+public enum Category {
+    LAPTOP, MONITOR, KEYBOARD, MOUSE, PRINTER, OTHER
+}
