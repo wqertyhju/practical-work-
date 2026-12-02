@@ -1,0 +1,18 @@
+# Java
+*.class
+out/
+build/
+target/
+bin/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Word temp
+~$*.docx
