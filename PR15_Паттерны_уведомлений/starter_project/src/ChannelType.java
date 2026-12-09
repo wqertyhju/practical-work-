@@ -1,3 +1,3 @@
 public enum ChannelType {
-    EMAIL, SMS, INTERNAL
+    EMAIL, SMS, INTERNAL, PUSH
 }

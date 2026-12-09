@@ -4,7 +4,8 @@ public class ChannelFactory {
             case EMAIL: return new EmailChannel();
             case SMS: return new SmsChannel();
             case INTERNAL: return new InternalChannel();
-            default: throw new IllegalArgumentException("Неизвестный тип канала");
+            case PUSH: return new PushChannel();
+            default: throw new IllegalArgumentException("Неизвестный тип канала: " + type);
         }
     }
 }

@@ -1,0 +1,13 @@
+@startuml
+start
+:Получить NotificationRequest;
+:Проверить общие данные запроса;
+:Выбрать NotificationChannel;
+if (Канал поддерживает адресата?) then (да)
+  :Отправить через общий интерфейс;
+  :Зафиксировать NotificationResult;
+else (нет)
+  :Вернуть ошибку валидации;
+endif
+stop
+@enduml

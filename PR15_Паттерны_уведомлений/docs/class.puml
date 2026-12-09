@@ -1,0 +1,28 @@
+@startuml
+class NotificationService {
+  - ChannelFactory factory
+  + notify(ChannelType, String, String): boolean
+}
+class ChannelFactory {
+  + get(ChannelType): NotificationChannel
+}
+interface NotificationChannel {
+  + supports(String): boolean
+  + send(String, String): boolean
+}
+class EmailChannel implements NotificationChannel
+class SmsChannel implements NotificationChannel
+class InternalChannel implements NotificationChannel
+class PushChannel implements NotificationChannel {
+  + MAX_MESSAGE_LENGTH = 25
+}
+enum ChannelType {
+  EMAIL
+  SMS
+  INTERNAL
+  PUSH
+}
+NotificationService o-- ChannelFactory
+ChannelFactory ..> NotificationChannel : creates
+ChannelFactory --> ChannelType
+@enduml
