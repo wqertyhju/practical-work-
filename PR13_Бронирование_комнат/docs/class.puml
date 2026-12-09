@@ -1,0 +1,21 @@
+@startuml
+class BookingService {
+  - BookingRepository repository
+  + book(...): Booking
+  + isAvailable(...): boolean
+  - overlapsWithBuffer(...): boolean
+}
+class BookingRepository {
+  + save(Booking)
+  + findByRoom(String): List
+}
+class Booking {
+  - String id
+  - String roomId
+  - LocalDateTime start
+  - LocalDateTime end
+  + duration(): Duration
+}
+BookingService o-- BookingRepository
+BookingRepository o-- Booking
+@enduml
