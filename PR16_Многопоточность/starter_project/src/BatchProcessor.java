@@ -1,38 +1,55 @@
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.*;
 
 public class BatchProcessor {
+    public static final int DEFAULT_POOL_SIZE = 4; // Вариант 4: размер пула = 4
+    public static final int MIN_POOL_SIZE = 1;
+    public static final int MAX_POOL_SIZE = 8;
+
     private final ExecutorService executor;
-    private final DocumentProcessor processor;
 
     public BatchProcessor(int poolSize) {
-        if (poolSize < 1 || poolSize > 8) throw new IllegalArgumentException("Размер пула от 1 до 8");
+        if (poolSize < MIN_POOL_SIZE || poolSize > MAX_POOL_SIZE) {
+            throw new IllegalArgumentException("Размер пула должен быть от " + MIN_POOL_SIZE + " до " + MAX_POOL_SIZE);
+        }
         this.executor = Executors.newFixedThreadPool(poolSize);
-        this.processor = new DocumentProcessor();
     }
 
-    public BatchResult processAll(List<Document> docs) {
+    public BatchResult processAll(List<Document> documents) {
+        if (documents == null) throw new IllegalArgumentException("Список документов не может быть null");
         BatchResult result = new BatchResult();
-        List<Future<?>> futures = new java.util.ArrayList<>();
+        DocumentProcessor processor = new DocumentProcessor();
+        List<Future<?>> futures = new ArrayList<>();
 
-        for (Document doc : docs) {
-            Future<?> future = executor.submit(() -> {
+        for (Document doc : documents) {
+            Callable<Void> task = () -> {
                 try {
                     processor.process(doc);
                     result.registerSuccess();
                 } catch (Exception e) {
                     result.registerError(doc.getId(), e.getMessage());
                 }
-            });
-            futures.add(future);
+                return null;
+            };
+            futures.add(executor.submit(task));
         }
 
-        // Ожидание завершения всех задач
         for (Future<?> f : futures) {
-            try { f.get(); } catch (Exception e) { /* Игнорируем, ошибки уже собраны */ }
+            try { f.get(); } catch (Exception ignored) {}
         }
-
-        executor.shutdown();
         return result;
+    }
+
+    public void shutdown() {
+        executor.shutdown();
+        try {
+            if (!executor.awaitTermination(5, TimeUnit.SECONDS)) {
+                executor.shutdownNow();
+            }
+        } catch (InterruptedException e) {
+            executor.shutdownNow();
+            Thread.currentThread().interrupt();
+        }
     }
 }

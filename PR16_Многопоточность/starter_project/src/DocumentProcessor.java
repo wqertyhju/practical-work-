@@ -1,9 +1,8 @@
 public class DocumentProcessor {
     public boolean process(Document doc) throws Exception {
-        // Имитация длительной работы
-        Thread.sleep(100); 
+        Thread.sleep(100); // имитация длительной работы
         if (doc.isCorrupted()) {
-            throw new Exception("Документ поврежден");
+            throw new Exception("Документ повреждён: " + doc.getId());
         }
         return true;
     }
