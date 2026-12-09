@@ -6,6 +6,9 @@ interface DeliveryPolicy {
 class StandardCourierPolicy implements DeliveryPolicy
 class ExpressPolicy implements DeliveryPolicy
 class PickupPolicy implements DeliveryPolicy
+class DronePolicy implements DeliveryPolicy {
+  - COST_PER_KM = 25.0
+}
 class DeliveryPolicyFactory {
   + get(DeliveryType): DeliveryPolicy
 }
@@ -13,6 +16,13 @@ class DeliveryService {
   - DeliveryPolicyFactory factory
   + calculate(DeliveryType, DeliveryRequest): double
 }
+enum DeliveryType {
+  STANDARD
+  EXPRESS
+  PICKUP
+  DRONE
+}
 DeliveryService o-- DeliveryPolicyFactory
 DeliveryPolicyFactory ..> DeliveryPolicy : creates
+DeliveryPolicyFactory --> DeliveryType
 @enduml

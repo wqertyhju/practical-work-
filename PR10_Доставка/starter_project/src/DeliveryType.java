@@ -1,3 +1,3 @@
 public enum DeliveryType {
-    STANDARD, EXPRESS, PICKUP
+    STANDARD, EXPRESS, PICKUP, DRONE
 }
