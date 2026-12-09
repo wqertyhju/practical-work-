@@ -1,0 +1,18 @@
+@startuml
+interface DeliveryPolicy {
+  + supports(DeliveryRequest): boolean
+  + calculateCost(DeliveryRequest): double
+}
+class StandardCourierPolicy implements DeliveryPolicy
+class ExpressPolicy implements DeliveryPolicy
+class PickupPolicy implements DeliveryPolicy
+class DeliveryPolicyFactory {
+  + get(DeliveryType): DeliveryPolicy
+}
+class DeliveryService {
+  - DeliveryPolicyFactory factory
+  + calculate(DeliveryType, DeliveryRequest): double
+}
+DeliveryService o-- DeliveryPolicyFactory
+DeliveryPolicyFactory ..> DeliveryPolicy : creates
+@enduml

@@ -1,0 +1,39 @@
+@startuml
+class Warehouse {
+  - Map<String, StockItem> items
+  - List<StockMovement> movements
+  + receive(String, int)
+  + issue(String, int)
+  + findByCategory(Category): List
+  + totalsByCategory(): Map
+}
+class StockItem {
+  - String code
+  - String name
+  - Category category
+  - int quantity
+  + increase(int)
+  + decrease(int)
+}
+class StockMovement {
+  - String itemCode
+  - MovementType type
+  - int quantity
+}
+enum Category {
+  LAPTOP
+  MONITOR
+  KEYBOARD
+  MOUSE
+  PRINTER
+  OTHER
+}
+enum MovementType {
+  RECEIVE
+  ISSUE
+}
+Warehouse o-- StockItem
+Warehouse o-- StockMovement
+StockItem --> Category
+StockMovement --> MovementType
+@enduml
