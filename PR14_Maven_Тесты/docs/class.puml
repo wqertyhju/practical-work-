@@ -1,0 +1,26 @@
+@startuml
+class BonusCalculator {
+  + KPI_BOUNDARY = 25.0
+  + calculate(EmployeePerformance): double
+}
+class EmployeePerformance {
+  - double salary
+  - double kpiPercent
+  - int rating
+  - int yearsInt
+  + getSalary()
+  + getKpiPercent()
+  + getRating()
+  + getYearsInt()
+}
+class BonusCalculatorTest {
+  + typicalCalculation()
+  + kpiBoundary25Base()
+  + kpiBoundary25High()
+  + kpiBoundary2499Base()
+  + negativeSalaryThrows()
+  + parameterizedKpi()
+}
+BonusCalculatorTest ..> BonusCalculator : tests
+BonusCalculator --> EmployeePerformance : uses
+@enduml
