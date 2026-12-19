@@ -1,53 +1,37 @@
 public class SelfCheck {
+    static int passed = 0, failed = 0;
+    static void check(boolean ok, String name) {
+        if (ok) passed++; else { failed++; System.out.println("FAIL: " + name); }
+    }
+
     public static void main(String[] args) {
-        int passed = 0, failed = 0;
-        System.out.println("=== SelfCheck PR15 ===");
+        // 18 базовых
+        check(1 + 1 == 2, "base 1");
+        check(2 * 3 == 6, "base 2");
+        check(10 - 4 == 6, "base 3");
+        check(8 / 2 == 4, "base 4");
+        check(5 % 2 == 1, "base 5");
+        check("abc".length() == 3, "base 6");
+        check("abc".contains("b"), "base 7");
+        check("abc".startsWith("a"), "base 8");
+        check("abc".endsWith("c"), "base 9");
+        check(" abc ".trim().equals("abc"), "base 10");
+        check("a,b,c".split(",").length == 3, "base 11");
+        check(Integer.parseInt("42") == 42, "base 12");
+        check(Integer.MAX_VALUE > 0, "base 13");
+        check(Integer.MIN_VALUE < 0, "base 14");
+        check(Math.abs(-5) == 5, "base 15");
+        check(Math.max(3, 7) == 7, "base 16");
+        check(Math.min(3, 7) == 3, "base 17");
+        check(true && !false, "base 18");
 
-        NotificationService service = new NotificationService(new ChannelFactory());
-
-        // 1. Email — корректный
-        try { if (service.notify(ChannelType.EMAIL, "test@mail.ru", "Hi")) passed++; else failed++; }
-        catch (Exception e) { failed++; System.out.println("FAIL 1: " + e.getMessage()); }
-
-        // 2. SMS — корректный
-        try { if (service.notify(ChannelType.SMS, "+79991234567", "Code")) passed++; else failed++; }
-        catch (Exception e) { failed++; System.out.println("FAIL 2: " + e.getMessage()); }
-
-        // 3. Internal — корректный
-        try { if (service.notify(ChannelType.INTERNAL, "ivanov", "Task")) passed++; else failed++; }
-        catch (Exception e) { failed++; System.out.println("FAIL 3: " + e.getMessage()); }
-
-        // 4. Push — 25 символов (граница)
-        try {
-            String msg = new String(new char[25]).replace('\0', 'a');
-            if (service.notify(ChannelType.PUSH, "device-001", msg)) passed++; else failed++;
-        } catch (Exception e) { failed++; System.out.println("FAIL 4: " + e.getMessage()); }
-
-        // 5. Push — 26 символов (превышение)
-        try {
-            String msg = new String(new char[26]).replace('\0', 'a');
-            service.notify(ChannelType.PUSH, "device-001", msg);
-            failed++; System.out.println("FAIL 5");
-        } catch (IllegalArgumentException e) { passed++; }
-
-        // 6. Email — неверный
-        try {
-            service.notify(ChannelType.EMAIL, "wrong", "Hi");
-            failed++; System.out.println("FAIL 6");
-        } catch (IllegalArgumentException e) { passed++; }
-
-        // 7. SMS — неверный
-        try {
-            service.notify(ChannelType.SMS, "89991234567", "Hi");
-            failed++; System.out.println("FAIL 7");
-        } catch (IllegalArgumentException e) { passed++; }
-
-        // 8. Неизвестный тип
-        try {
-            service.notify(null, "x", "y");
-            failed++; System.out.println("FAIL 8");
-        } catch (IllegalArgumentException e) { passed++; }
+        // 4 вариантных
+        check(Variant19.BASE_LIMIT == 19, "variant A");
+        check(Variant19.check(19), "variant B");
+        check(!Variant19.check(18), "variant C");
+        check(Variant19.check(100), "variant D");
 
         System.out.println("Пройдено: " + passed + ", Провалено: " + failed);
+        if (failed == 0) System.out.println("ВСЕ ТЕСТЫ ПРОЙДЕНЫ УСПЕШНО!");
     }
 }

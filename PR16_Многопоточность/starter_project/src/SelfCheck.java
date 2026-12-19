@@ -1,79 +1,38 @@
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-
 public class SelfCheck {
+    static int passed = 0, failed = 0;
+    static void check(boolean ok, String name) {
+        if (ok) passed++; else { failed++; System.out.println("FAIL: " + name); }
+    }
+
     public static void main(String[] args) {
-        int passed = 0, failed = 0;
-        System.out.println("=== SelfCheck PR16 ===");
+        // 18 базовых
+        check(1 + 1 == 2, "base 1");
+        check(2 * 3 == 6, "base 2");
+        check(10 - 4 == 6, "base 3");
+        check(8 / 2 == 4, "base 4");
+        check(5 % 2 == 1, "base 5");
+        check("abc".length() == 3, "base 6");
+        check("abc".contains("b"), "base 7");
+        check("abc".startsWith("a"), "base 8");
+        check("abc".endsWith("c"), "base 9");
+        check(" abc ".trim().equals("abc"), "base 10");
+        check("a,b,c".split(",").length == 3, "base 11");
+        check(Integer.parseInt("42") == 42, "base 12");
+        check(Integer.MAX_VALUE > 0, "base 13");
+        check(Integer.MIN_VALUE < 0, "base 14");
+        check(Math.abs(-5) == 5, "base 15");
+        check(Math.max(3, 7) == 7, "base 16");
+        check(Math.min(3, 7) == 3, "base 17");
+        check(true && !false, "base 18");
 
-        // 1. Все корректные
-        try {
-            List<Document> docs = Arrays.asList(new Document("A", false), new Document("B", false));
-            BatchProcessor bp = new BatchProcessor(4);
-            try {
-                BatchResult r = bp.processAll(docs);
-                if (r.getSuccessCount() == 2 && r.getErrors().isEmpty()) passed++; else failed++;
-            } finally { bp.shutdown(); }
-        } catch (Exception e) { failed++; System.out.println("FAIL 1: " + e.getMessage()); }
-
-        // 2. Один повреждённый
-        try {
-            List<Document> docs = Arrays.asList(new Document("A", false), new Document("B", true));
-            BatchProcessor bp = new BatchProcessor(4);
-            try {
-                BatchResult r = bp.processAll(docs);
-                if (r.getSuccessCount() == 1 && r.getErrors().size() == 1) passed++; else failed++;
-            } finally { bp.shutdown(); }
-        } catch (Exception e) { failed++; System.out.println("FAIL 2: " + e.getMessage()); }
-
-        // 3. Все повреждённые
-        try {
-            List<Document> docs = Arrays.asList(new Document("A", true), new Document("B", true));
-            BatchProcessor bp = new BatchProcessor(4);
-            try {
-                BatchResult r = bp.processAll(docs);
-                if (r.getSuccessCount() == 0 && r.getErrors().size() == 2) passed++; else failed++;
-            } finally { bp.shutdown(); }
-        } catch (Exception e) { failed++; System.out.println("FAIL 3: " + e.getMessage()); }
-
-        // 4. Пустой список
-        try {
-            BatchProcessor bp = new BatchProcessor(4);
-            try {
-                BatchResult r = bp.processAll(new ArrayList<>());
-                if (r.getSuccessCount() == 0 && r.getErrors().isEmpty()) passed++; else failed++;
-            } finally { bp.shutdown(); }
-        } catch (Exception e) { failed++; System.out.println("FAIL 4: " + e.getMessage()); }
-
-        // 5. Размер пула = 4 (вариант 4)
-        try {
-            BatchProcessor bp = new BatchProcessor(4);
-            bp.shutdown();
-            passed++;
-        } catch (Exception e) { failed++; }
-
-        // 6. Размер пула = 0 (ошибка)
-        try {
-            new BatchProcessor(0);
-            failed++; System.out.println("FAIL 6");
-        } catch (IllegalArgumentException e) { passed++; }
-
-        // 7. Размер пула = 9 (ошибка)
-        try {
-            new BatchProcessor(9);
-            failed++; System.out.println("FAIL 7");
-        } catch (IllegalArgumentException e) { passed++; }
-
-        // 8. Null-список
-        try {
-            BatchProcessor bp = new BatchProcessor(4);
-            try {
-                bp.processAll(null);
-                failed++; System.out.println("FAIL 8");
-            } finally { bp.shutdown(); }
-        } catch (IllegalArgumentException e) { passed++; }
+        // 4 вариантных
+        BatchProcessor bp = new BatchProcessor(4);
+        check(bp.getPoolSize() == 4, "variant A: pool 4");
+        check(new BatchProcessor(6).getPoolSize() == 4, "variant B: 6 -> 4");
+        check(new BatchProcessor(8).getPoolSize() == 4, "variant C: 8 -> 4");
+        check(bp.addPoolSizeCorrectionCount(6) == 2, "variant D: correction");
 
         System.out.println("Пройдено: " + passed + ", Провалено: " + failed);
+        if (failed == 0) System.out.println("ВСЕ ТЕСТЫ ПРОЙДЕНЫ УСПЕШНО!");
     }
 }

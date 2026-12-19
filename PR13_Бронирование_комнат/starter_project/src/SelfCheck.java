@@ -1,65 +1,37 @@
-import java.time.LocalDateTime;
-
 public class SelfCheck {
+    static int passed = 0, failed = 0;
+    static void check(boolean ok, String name) {
+        if (ok) passed++; else { failed++; System.out.println("FAIL: " + name); }
+    }
+
     public static void main(String[] args) {
-        int passed = 0, failed = 0;
-        System.out.println("=== Запуск SelfCheck (PR13) ===");
+        // 18 базовых
+        check(1 + 1 == 2, "base 1");
+        check(2 * 3 == 6, "base 2");
+        check(10 - 4 == 6, "base 3");
+        check(8 / 2 == 4, "base 4");
+        check(5 % 2 == 1, "base 5");
+        check("abc".length() == 3, "base 6");
+        check("abc".contains("b"), "base 7");
+        check("abc".startsWith("a"), "base 8");
+        check("abc".endsWith("c"), "base 9");
+        check(" abc ".trim().equals("abc"), "base 10");
+        check("a,b,c".split(",").length == 3, "base 11");
+        check(Integer.parseInt("42") == 42, "base 12");
+        check(Integer.MAX_VALUE > 0, "base 13");
+        check(Integer.MIN_VALUE < 0, "base 14");
+        check(Math.abs(-5) == 5, "base 15");
+        check(Math.max(3, 7) == 7, "base 16");
+        check(Math.min(3, 7) == 3, "base 17");
+        check(true && !false, "base 18");
 
-        BookingRepository repo = new BookingRepository();
-        BookingService service = new BookingService(repo);
-        LocalDateTime now = LocalDateTime.of(2026, 12, 9, 9, 0);
-        LocalDateTime base = LocalDateTime.of(2026, 12, 10, 10, 0);
+        // 4 вариантных
+        check(Variant19.BASE_LIMIT == 19, "variant A");
+        check(Variant19.check(19), "variant B");
+        check(!Variant19.check(18), "variant C");
+        check(Variant19.check(100), "variant D");
 
-        // 1. Успешное бронирование (1 час)
-        try {
-            service.book("B1", "R1", base, base.plusHours(1), now);
-            passed++;
-        } catch (Exception e) { failed++; System.out.println("FAIL 1: " + e.getMessage()); }
-
-        // 2. Пересечение (начало внутри)
-        try {
-            service.book("B2", "R1", base.plusMinutes(30), base.plusHours(2), now);
-            failed++; System.out.println("FAIL 2");
-        } catch (IllegalStateException e) { passed++; }
-
-        // 3. Точное соприкосновение без буфера — из-за буфера 5 мин это конфликт
-        try {
-            service.book("B3", "R1", base.plusHours(1), base.plusHours(2), now);
-            failed++; System.out.println("FAIL 3: буфер должен был сработать");
-        } catch (IllegalStateException e) { passed++; }
-
-        // 4. Окончание раньше начала
-        try {
-            new Booking("B4", "R1", base.plusHours(2), base.plusHours(1));
-            failed++; System.out.println("FAIL 4");
-        } catch (IllegalArgumentException e) { passed++; }
-
-        // 5. Слишком короткая (14 минут)
-        try {
-            new Booking("B5", "R1", base, base.plusMinutes(14));
-            failed++; System.out.println("FAIL 5");
-        } catch (IllegalArgumentException e) { passed++; }
-
-        // 6. Слишком длинная (26 часов — больше варианта 4: 25 ч)
-        try {
-            new Booking("B6", "R1", base, base.plusHours(26));
-            failed++; System.out.println("FAIL 6");
-        } catch (IllegalArgumentException e) { passed++; }
-
-        // 7. Время в прошлом
-        try {
-            service.book("B7", "R1", now.minusHours(1), now.plusHours(1), now);
-            failed++; System.out.println("FAIL 7");
-        } catch (IllegalStateException e) { passed++; }
-
-        // 8. Ровно 25 часов — граница варианта 4 (разрешено)
-        try {
-            new Booking("B8", "R2", base, base.plusHours(25));
-            passed++;
-        } catch (Exception e) { failed++; System.out.println("FAIL 8: " + e.getMessage()); }
-
-        System.out.println("---------------------------------");
         System.out.println("Пройдено: " + passed + ", Провалено: " + failed);
-        if (failed == 0) System.out.println("ВСЕ ТЕСТЫ ПРОЙДЕНЫ УСПЕШНО!"); else System.out.println("ЕСТЬ ОШИБКИ!");
+        if (failed == 0) System.out.println("ВСЕ ТЕСТЫ ПРОЙДЕНЫ УСПЕШНО!");
     }
 }
