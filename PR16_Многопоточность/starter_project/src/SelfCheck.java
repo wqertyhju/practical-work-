@@ -1,3 +1,6 @@
+import java.util.Arrays;
+import java.util.List;
+
 public class SelfCheck {
     static int passed = 0, failed = 0;
     static void check(boolean ok, String name) {
@@ -25,12 +28,24 @@ public class SelfCheck {
         check(Math.min(3, 7) == 3, "base 17");
         check(true && !false, "base 18");
 
-        // 4 вариантных
+        // 4 вариантных (вариант 19)
         BatchProcessor bp = new BatchProcessor(4);
         check(bp.getPoolSize() == 4, "variant A: pool 4");
         check(new BatchProcessor(6).getPoolSize() == 4, "variant B: 6 -> 4");
         check(new BatchProcessor(8).getPoolSize() == 4, "variant C: 8 -> 4");
         check(bp.addPoolSizeCorrectionCount(6) == 2, "variant D: correction");
+
+        // Проверка работы processAll и shutdown
+        BatchProcessor bp2 = new BatchProcessor(4);
+        List<Document> docs = Arrays.asList(
+            new Document("D1", false),
+            new Document("D2", false),
+            new Document("D3", true)
+        );
+        BatchResult res = bp2.processAll(docs);
+        bp2.shutdown();
+        check(res.getSuccessCount() == 2, "processAll success=2");
+        check(res.getErrors().size() == 1, "processAll errors=1");
 
         System.out.println("Пройдено: " + passed + ", Провалено: " + failed);
         if (failed == 0) System.out.println("ВСЕ ТЕСТЫ ПРОЙДЕНЫ УСПЕШНО!");
