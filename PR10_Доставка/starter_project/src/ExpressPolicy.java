@@ -1,11 +1,13 @@
 public class ExpressPolicy implements DeliveryPolicy {
     @Override
-    public boolean supports(DeliveryRequest request) {
-        return true; // Экспресс может возить всё
-    }
+    public boolean supports(DeliveryRequest request) { return true; }
 
     @Override
     public double calculateCost(DeliveryRequest request) {
-        return 500 + (request.getDistanceKm() * 25); // Дороже за км
+        return 1500 + (request.getDistanceKm() * 25);
+    }
+
+    public boolean addExpressOnly(DeliveryRequest request) {
+        return request != null && request.getWeightKg() <= 20.0;
     }
 }
