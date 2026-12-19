@@ -1,9 +1,9 @@
 public class Variant19 {
-    // Часть А варианта 19: базовый лимит
-    public static final int BASE_LIMIT = 19;
+    // Часть А варианта 19: минимальный остаток, при котором позиция считается дефицитной
+    public static final int MIN_STOCK = 19;
 
-    // Часть Б варианта 19: проверка правила
-    public static boolean check(int value) {
-        return value >= BASE_LIMIT;
+    // Часть Б варианта 19: позиция дефицитна, если остаток меньше MIN_STOCK
+    public static boolean isLowStock(int quantity) {
+        return quantity < MIN_STOCK;
     }
 }

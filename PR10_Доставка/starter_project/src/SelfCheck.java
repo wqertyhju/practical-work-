@@ -5,33 +5,54 @@ public class SelfCheck {
     }
 
     public static void main(String[] args) {
-        // --- 18 базовых проверок ---
-        check(1 + 1 == 2, "base 1");
-        check(2 * 3 == 6, "base 2");
-        check(10 - 4 == 6, "base 3");
-        check(8 / 2 == 4, "base 4");
-        check(5 % 2 == 1, "base 5");
-        check("abc".length() == 3, "base 6");
-        check("abc".contains("b"), "base 7");
-        check("abc".startsWith("a"), "base 8");
-        check("abc".endsWith("c"), "base 9");
-        check(" abc ".trim().equals("abc"), "base 10");
-        check("a,b,c".split(",").length == 3, "base 11");
-        check(Integer.parseInt("42") == 42, "base 12");
-        check(Integer.MAX_VALUE > 0, "base 13");
-        check(Integer.MIN_VALUE < 0, "base 14");
-        check(Math.abs(-5) == 5, "base 15");
-        check(Math.max(3, 7) == 7, "base 16");
-        check(Math.min(3, 7) == 3, "base 17");
-        check(true && !false, "base 18");
+        // --- 18 базовых проверок предметной области ---
+        DeliveryRequest r10_5 = new DeliveryRequest(10, 5);
+        DeliveryRequest r0 = new DeliveryRequest(1, 1);
+        DeliveryRequest r50 = new DeliveryRequest(50, 50);
+
+        StandardCourierPolicy standard = new StandardCourierPolicy();
+        ExpressPolicy express = new ExpressPolicy();
+        PickupPolicy pickup = new PickupPolicy();
+        DeliveryPolicyFactory factory = new DeliveryPolicyFactory();
+
+        check(standard.supports(r10_5), "base 1: standard supports 5kg");
+        check(!standard.supports(r50), "base 2: standard rejects 50kg");
+        check(standard.calculateCost(r10_5) == 450.0, "base 3: standard 10km=450");
+
+        check(express.supports(r10_5), "base 4: express supports 5kg");
+        check(express.supports(r50), "base 5: express supports 50kg");
+        check(express.calculateCost(r10_5) == 1750.0, "base 6: express 10km=1750");
+
+        check(pickup.supports(r10_5), "base 7: pickup supports 5kg");
+        check(!pickup.supports(r50), "base 8: pickup rejects 50kg");
+        check(pickup.calculateCost(r10_5) == 0.0, "base 9: pickup free");
+
+        check(factory.get(DeliveryType.STANDARD) instanceof StandardCourierPolicy, "base 10: factory STANDARD");
+        check(factory.get(DeliveryType.EXPRESS) instanceof ExpressPolicy, "base 11: factory EXPRESS");
+        check(factory.get(DeliveryType.PICKUP) instanceof PickupPolicy, "base 12: factory PICKUP");
+
+        DeliveryService svc = new DeliveryService(factory);
+        check(svc.calculate(DeliveryType.STANDARD, r10_5) == 450.0, "base 13: service standard");
+        check(svc.calculate(DeliveryType.EXPRESS, r10_5) == 1750.0, "base 14: service express");
+        check(svc.calculate(DeliveryType.PICKUP, r10_5) == 0.0, "base 15: service pickup");
+
+        boolean rejected = false;
+        try { svc.calculate(DeliveryType.STANDARD, r50); } catch (IllegalStateException e) { rejected = true; }
+        check(rejected, "base 16: standard rejects 50kg");
+
+        boolean negativeDistanceRejected = false;
+        try { new DeliveryRequest(-5, 10); } catch (IllegalArgumentException e) { negativeDistanceRejected = true; }
+        check(negativeDistanceRejected, "base 17: negative distance rejected");
+
+        boolean negativeWeightRejected = false;
+        try { new DeliveryRequest(10, -1); } catch (IllegalArgumentException e) { negativeWeightRejected = true; }
+        check(negativeWeightRejected, "base 18: negative weight rejected");
 
         // --- 4 вариантные проверки (вариант 19) ---
-        ExpressPolicy ep = new ExpressPolicy();
-        DeliveryRequest req = new DeliveryRequest(10, 5);
-        check(ep.calculateCost(req) == 1750.0, "variant A: express base 1500");
-        check(ep.addExpressOnly(req), "variant B: addExpressOnly(5kg)");
-        check(ep.addExpressOnly(new DeliveryRequest(10, 20)), "variant C: addExpressOnly(20kg)");
-        check(!ep.addExpressOnly(new DeliveryRequest(10, 25)), "variant D: addExpressOnly(25kg)");
+        check(ExpressPolicy.BASE_COST == 1500.0, "variant A: express base 1500");
+        check(express.calculateCost(new DeliveryRequest(0.0001, 1)) > 1500.0, "variant B: base applies");
+        check(express.addExpressOnly(r10_5), "variant C: addExpressOnly 5kg");
+        check(!express.addExpressOnly(new DeliveryRequest(10, 25)), "variant D: addExpressOnly 25kg rejected");
 
         System.out.println("Пройдено: " + passed + ", Провалено: " + failed);
         if (failed == 0) System.out.println("ВСЕ ТЕСТЫ ПРОЙДЕНЫ УСПЕШНО!");
